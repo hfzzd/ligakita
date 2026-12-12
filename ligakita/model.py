@@ -1,0 +1,145 @@
+"""Model inti LigaKita: liga, tim, dan pertandingan.
+
+Semua model bisa diubah ke/dari dict JSON supaya data liga tersimpan
+sebagai satu berkas `.liga.json` yang mudah dibaca manusia.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+
+def _slug(nama: str) -> str:
+    """Ubah nama tim menjadi id yang stabil: huruf kecil, spasi jadi '-'."""
+    return "-".join(nama.strip().lower().split())
+
+
+@dataclass
+class Tim:
+    """Satu tim peserta liga."""
+
+    id: str
+    nama: str
+    kota: str = ""
+    pelatih: str = ""
+
+    def ke_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "nama": self.nama,
+            "kota": self.kota,
+            "pelatih": self.pelatih,
+        }
+
+    @classmethod
+    def dari_dict(cls, data: dict) -> "Tim":
+        return cls(
+            id=data["id"],
+            nama=data["nama"],
+            kota=data.get("kota", ""),
+            pelatih=data.get("pelatih", ""),
+        )
+
+
+@dataclass
+class Pertandingan:
+    """Satu pertandingan: kandang vs tandang pada satu putaran."""
+
+    id: int
+    putaran: int
+    kandang: str  # id tim kandang
+    tandang: str  # id tim tandang
+    tanggal: str = ""  # YYYY-MM-DD, boleh kosong
+    gol_kandang: int | None = None
+    gol_tandang: int | None = None
+
+    @property
+    def selesai(self) -> bool:
+        """Sudah dimainkan bila kedua skor terisi."""
+        return self.gol_kandang is not None and self.gol_tandang is not None
+
+    def ke_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "putaran": self.putaran,
+            "kandang": self.kandang,
+            "tandang": self.tandang,
+            "tanggal": self.tanggal,
+            "gol_kandang": self.gol_kandang,
+            "gol_tandang": self.gol_tandang,
+        }
+
+    @classmethod
+    def dari_dict(cls, data: dict) -> "Pertandingan":
+        return cls(
+            id=data["id"],
+            putaran=data["putaran"],
+            kandang=data["kandang"],
+            tandang=data["tandang"],
+            tanggal=data.get("tanggal", ""),
+            gol_kandang=data.get("gol_kandang"),
+            gol_tandang=data.get("gol_tandang"),
+        )
+
+
+@dataclass
+class Liga:
+    """Satu liga: identitas + daftar tim + daftar pertandingan."""
+
+    nama: str
+    olahraga: str
+    musim: str
+    tim: list[Tim] = field(default_factory=list)
+    pertandingan: list[Pertandingan] = field(default_factory=list)
+
+    def cari_tim(self, pengenal: str) -> Tim | None:
+        """Cari tim berdasarkan id atau nama (tidak peka huruf besar)."""
+        kunci = pengenal.strip().lower()
+        for t in self.tim:
+            if t.id == _slug(pengenal) or t.nama.lower() == kunci:
+                return t
+        return None
+
+    def tambah_tim(self, nama: str, kota: str = "", pelatih: str = "") -> Tim:
+        """Tambah tim baru. Tolak nama kosong dan nama yang sudah ada."""
+        nama = nama.strip()
+        if not nama:
+            raise ValueError("Nama tim tidak boleh kosong.")
+        if self.cari_tim(nama) is not None:
+            raise ValueError(f"Tim '{nama}' sudah ada di liga ini.")
+        tim = Tim(id=_slug(nama), nama=nama, kota=kota.strip(), pelatih=pelatih.strip())
+        self.tim.append(tim)
+        return tim
+
+    def hapus_tim(self, pengenal: str) -> Tim:
+        """Hapus tim yang belum pernah dijadwalkan bertanding."""
+        tim = self.cari_tim(pengenal)
+        if tim is None:
+            raise ValueError(f"Tim '{pengenal}' tidak ditemukan.")
+        if any(p.kandang == tim.id or p.tandang == tim.id for p in self.pertandingan):
+            raise ValueError(
+                f"Tim '{tim.nama}' sudah punya jadwal pertandingan, tidak bisa dihapus."
+            )
+        self.tim.remove(tim)
+        return tim
+
+    def ke_dict(self) -> dict:
+        return {
+            "nama": self.nama,
+            "olahraga": self.olahraga,
+            "musim": self.musim,
+            "tim": [t.ke_dict() for t in self.tim],
+            "pertandingan": [p.ke_dict() for p in self.pertandingan],
+        }
+
+    @classmethod
+    def dari_dict(cls, data: dict) -> "Liga":
+        return cls(
+            nama=data["nama"],
+            olahraga=data["olahraga"],
+            musim=data["musim"],
+            tim=[Tim.dari_dict(t) for t in data.get("tim", [])],
+            pertandingan=[
+                Pertandingan.dari_dict(p) for p in data.get("pertandingan", [])
+            ],
+        )
