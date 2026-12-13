@@ -1,0 +1,44 @@
+{
+  "musim": "2026/2027",
+  "nama": "Liga Futsal Antar-Kelas 2026/2027",
+  "olahraga": "Futsal",
+  "pertandingan": [],
+  "tim": [
+    {
+      "id": "garuda-fc",
+      "kota": "Jakarta",
+      "nama": "Garuda FC",
+      "pelatih": "Budi Santoso"
+    },
+    {
+      "id": "elang-muda",
+      "kota": "Bandung",
+      "nama": "Elang Muda",
+      "pelatih": "Siti Rahma"
+    },
+    {
+      "id": "singa-timur",
+      "kota": "Surabaya",
+      "nama": "Singa Timur",
+      "pelatih": "Agus Wijaya"
+    },
+    {
+      "id": "harimau-selatan",
+      "kota": "Medan",
+      "nama": "Harimau Selatan",
+      "pelatih": "Dewi Lestari"
+    },
+    {
+      "id": "rajawali-fc",
+      "kota": "Yogyakarta",
+      "nama": "Rajawali FC",
+      "pelatih": "Rudi Hartono"
+    },
+    {
+      "id": "banteng-muda",
+      "kota": "Semarang",
+      "nama": "Banteng Muda",
+      "pelatih": "Fitri Handayani"
+    }
+  ]
+}
