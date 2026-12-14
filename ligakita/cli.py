@@ -24,6 +24,7 @@ from datetime import date
 
 from . import __version__
 from .jadwal import buat_jadwal, tim_libur
+from .klasemen import hitung_klasemen
 from .model import Liga
 from .penyimpanan import muat, simpan
 
@@ -257,6 +258,27 @@ def _perintah_catat_hasil(args: argparse.Namespace) -> int:
     return 0
 
 
+def _perintah_klasemen(args: argparse.Namespace) -> int:
+    liga = _muat_atau_keluar(args.berkas)
+    if not liga.tim:
+        print(f"Liga '{liga.nama}' belum punya tim. Tambah dengan 'ligakita tambah-tim'.")
+        return 0
+    selesai = sum(1 for p in liga.pertandingan if p.selesai)
+    print(f"Klasemen {liga.nama} ({selesai} dari {len(liga.pertandingan)} "
+          "pertandingan selesai):")
+    lebar = max(len(b.nama) for b in hitung_klasemen(liga))
+    print(f"  {'#':>2}  {'Tim':<{lebar}}  {'M':>2} {'Mn':>2} {'S':>2} {'K':>2} "
+          f"{'GM':>3} {'GK':>3} {'SG':>4} {'Poin':>4}")
+    for i, b in enumerate(hitung_klasemen(liga), start=1):
+        print(f"  {i:>2}  {b.nama:<{lebar}}  {b.main:>2} {b.menang:>2} "
+              f"{b.seri:>2} {b.kalah:>2} {b.gol_masuk:>3} {b.gol_kebobolan:>3} "
+              f"{b.selisih:>+4} {b.poin:>4}")
+    print("M=main Mn=menang S=seri K=kalah GM=gol masuk GK=gol kebobolan "
+          "SG=selisih gol. Seri poin diurutkan selisih gol, gol masuk, "
+          "lalu head-to-head.")
+    return 0
+
+
 def buat_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ligakita",
@@ -338,6 +360,10 @@ def buat_parser() -> argparse.ArgumentParser:
         "--koreksi", action="store_true",
         help="Ganti hasil yang sudah tercatat sebelumnya.")
     p_hasil.set_defaults(fungsi=_perintah_catat_hasil)
+
+    p_klasemen = sub.add_parser("klasemen", help="Tampilkan klasemen liga.")
+    p_klasemen.add_argument("berkas", help="Berkas liga.")
+    p_klasemen.set_defaults(fungsi=_perintah_klasemen)
 
     return parser
 
