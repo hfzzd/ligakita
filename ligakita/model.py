@@ -52,6 +52,8 @@ class Pertandingan:
     tanggal: str = ""  # YYYY-MM-DD, boleh kosong
     gol_kandang: int | None = None
     gol_tandang: int | None = None
+    # Pencetak gol: [{"nama": "Andi", "tim": "garuda-fc"}, ...]
+    pencetak: list[dict] = field(default_factory=list)
 
     @property
     def selesai(self) -> bool:
@@ -67,6 +69,7 @@ class Pertandingan:
             "tanggal": self.tanggal,
             "gol_kandang": self.gol_kandang,
             "gol_tandang": self.gol_tandang,
+            "pencetak": [dict(x) for x in self.pencetak],
         }
 
     @classmethod
@@ -79,6 +82,7 @@ class Pertandingan:
             tanggal=data.get("tanggal", ""),
             gol_kandang=data.get("gol_kandang"),
             gol_tandang=data.get("gol_tandang"),
+            pencetak=[dict(x) for x in data.get("pencetak", [])],
         )
 
 
@@ -122,6 +126,55 @@ class Liga:
             )
         self.tim.remove(tim)
         return tim
+
+    def cari_pertandingan(self, id_pertandingan: int) -> Pertandingan | None:
+        for p in self.pertandingan:
+            if p.id == id_pertandingan:
+                return p
+        return None
+
+    def catat_hasil(self, id_pertandingan: int, gol_kandang: int,
+                    gol_tandang: int, pencetak: list[dict] | None = None,
+                    koreksi: bool = False) -> Pertandingan:
+        """Catat skor pertandingan. Hasil lama hanya diganti bila koreksi=True.
+
+        Bila pencetak gol diisi, jumlahnya per tim harus sama persis dengan
+        gol tim itu, supaya statistik pencetak gol tidak pernah bohong.
+        """
+        laga = self.cari_pertandingan(id_pertandingan)
+        if laga is None:
+            raise ValueError(f"Pertandingan #{id_pertandingan} tidak ditemukan.")
+        for gol in (gol_kandang, gol_tandang):
+            if not isinstance(gol, int) or isinstance(gol, bool) or gol < 0:
+                raise ValueError("Skor harus bilangan bulat 0 atau lebih.")
+        if laga.selesai and not koreksi:
+            raise ValueError(
+                f"Pertandingan #{laga.id} sudah tercatat "
+                f"{laga.gol_kandang}-{laga.gol_tandang}. "
+                "Pakai --koreksi bila memang mau mengubahnya.")
+        pencetak = pencetak or []
+        bersih = []
+        for x in pencetak:
+            nama = str(x.get("nama", "")).strip()
+            tim = self.cari_tim(str(x.get("tim", "")))
+            if not nama:
+                raise ValueError("Nama pencetak gol tidak boleh kosong.")
+            if tim is None or tim.id not in (laga.kandang, laga.tandang):
+                raise ValueError(
+                    f"Pencetak gol '{nama}' harus dari tim yang bertanding.")
+            bersih.append({"nama": nama, "tim": tim.id})
+        if bersih:
+            for tim_id, gol in ((laga.kandang, gol_kandang),
+                                (laga.tandang, gol_tandang)):
+                jumlah = sum(1 for x in bersih if x["tim"] == tim_id)
+                if jumlah != gol:
+                    nama_tim = self.cari_tim(tim_id).nama
+                    raise ValueError(
+                        f"Pencetak gol {nama_tim} ada {jumlah}, "
+                        f"padahal golnya {gol}. Lengkapi atau kosongkan sekalian.")
+        laga.gol_kandang, laga.gol_tandang = gol_kandang, gol_tandang
+        laga.pencetak = bersih
+        return laga
 
     def ke_dict(self) -> dict:
         return {

@@ -9,6 +9,8 @@ Perintah:
   ligakita buat-jadwal <berkas> [--putaran 1|2] [--mulai YYYY-MM-DD]
                                 [--jeda-hari N] [--timpa]
   ligakita jadwal <berkas> [--putaran N] [--tim "Nama Tim"]
+  ligakita catat-hasil <berkas> <id> <skor> [--pencetak "Nama=Tim; ..."]
+                                            [--koreksi]
 
 Kode keluar: 0 berhasil, 2 kesalahan (berkas tidak ada, data tidak sah,
 atau perintah tidak valid).
@@ -202,13 +204,56 @@ def _perintah_jadwal(args: argparse.Namespace) -> int:
             continue
         print(kepala + ":")
         for p in laga:
-            baris = f"  {nama.get(p.kandang, p.kandang)} vs {nama.get(p.tandang, p.tandang)}"
+            baris = (f"  #{p.id} {nama.get(p.kandang, p.kandang)} vs "
+                     f"{nama.get(p.tandang, p.tandang)}")
             if p.selesai:
                 baris += f" — {p.gol_kandang}-{p.gol_tandang}"
             print(baris)
         if tim is None:
             for libur in tim_libur(liga, nomor):
                 print(f"  {libur} libur (bye)")
+    return 0
+
+
+def _urai_pencetak(teks: str) -> list[dict]:
+    hasil = []
+    for bagian in teks.split(";"):
+        bagian = bagian.strip()
+        if not bagian:
+            continue
+        if "=" not in bagian:
+            raise ValueError(
+                f"Format pencetak gol '{bagian}' tidak sah, "
+                "pakai Nama=Nama Tim, dipisah titik koma.")
+        nama, tim = bagian.split("=", 1)
+        hasil.append({"nama": nama.strip(), "tim": tim.strip()})
+    return hasil
+
+
+def _perintah_catat_hasil(args: argparse.Namespace) -> int:
+    liga = _muat_atau_keluar(args.berkas)
+    bagian = args.skor.replace(":", "-").split("-")
+    if len(bagian) != 2 or not all(b.strip().isdigit() for b in bagian):
+        print(f"Skor '{args.skor}' tidak sah, pakai format seperti 3-1.",
+              file=sys.stderr)
+        return 2
+    try:
+        pencetak = _urai_pencetak(args.pencetak) if args.pencetak else []
+        laga = liga.catat_hasil(args.id, int(bagian[0]), int(bagian[1]),
+                                pencetak=pencetak, koreksi=args.koreksi)
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    _simpan_atau_keluar(liga, args.berkas)
+    nama = {t.id: t.nama for t in liga.tim}
+    print(f"Hasil dicatat: {nama.get(laga.kandang, laga.kandang)} "
+          f"{laga.gol_kandang}-{laga.gol_tandang} "
+          f"{nama.get(laga.tandang, laga.tandang)} "
+          f"(pertandingan #{laga.id}, putaran {laga.putaran}).")
+    if laga.pencetak:
+        daftar = ", ".join(
+            f"{x['nama']} ({nama.get(x['tim'], x['tim'])})" for x in laga.pencetak)
+        print(f"Pencetak gol: {daftar}.")
     return 0
 
 
@@ -280,6 +325,19 @@ def buat_parser() -> argparse.ArgumentParser:
         help="Tampilkan jadwal satu tim saja (nama atau id).",
     )
     p_jadwal.set_defaults(fungsi=_perintah_jadwal)
+
+    p_hasil = sub.add_parser("catat-hasil", help="Catat skor pertandingan.")
+    p_hasil.add_argument("berkas", help="Berkas liga.")
+    p_hasil.add_argument("id", type=int, help="Nomor pertandingan (lihat jadwal).")
+    p_hasil.add_argument("skor", help="Skor kandang-tandang, contoh: 3-1.")
+    p_hasil.add_argument(
+        "--pencetak", default="",
+        help='Pencetak gol: "Andi=Garuda FC; Budi=Elang Muda" (opsional, '
+             "jumlahnya harus sama dengan gol tiap tim).")
+    p_hasil.add_argument(
+        "--koreksi", action="store_true",
+        help="Ganti hasil yang sudah tercatat sebelumnya.")
+    p_hasil.set_defaults(fungsi=_perintah_catat_hasil)
 
     return parser
 
