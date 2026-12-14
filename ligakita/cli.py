@@ -6,6 +6,9 @@ Perintah:
   ligakita hapus-tim <berkas> <nama>
   ligakita daftar-tim <berkas>
   ligakita info <berkas>
+  ligakita buat-jadwal <berkas> [--putaran 1|2] [--mulai YYYY-MM-DD]
+                                [--jeda-hari N] [--timpa]
+  ligakita jadwal <berkas> [--putaran N] [--tim "Nama Tim"]
 
 Kode keluar: 0 berhasil, 2 kesalahan (berkas tidak ada, data tidak sah,
 atau perintah tidak valid).
@@ -15,8 +18,10 @@ from __future__ import annotations
 
 import argparse
 import sys
+from datetime import date
 
 from . import __version__
+from .jadwal import buat_jadwal, tim_libur
 from .model import Liga
 from .penyimpanan import muat, simpan
 
@@ -104,6 +109,109 @@ def _perintah_info(args: argparse.Namespace) -> int:
     return 0
 
 
+def _perintah_buat_jadwal(args: argparse.Namespace) -> int:
+    liga = _muat_atau_keluar(args.berkas)
+    if liga.pertandingan:
+        if any(p.selesai for p in liga.pertandingan):
+            print(
+                "Jadwal tidak bisa dibuat ulang: sudah ada pertandingan "
+                "yang selesai dan skornya tercatat.",
+                file=sys.stderr,
+            )
+            return 2
+        if not args.timpa:
+            print(
+                f"Liga '{liga.nama}' sudah punya {len(liga.pertandingan)} "
+                "pertandingan terjadwal. Pakai --timpa untuk menggantinya.",
+                file=sys.stderr,
+            )
+            return 2
+    mulai = None
+    if args.mulai:
+        try:
+            mulai = date.fromisoformat(args.mulai)
+        except ValueError:
+            print(
+                f"Tanggal mulai '{args.mulai}' tidak sah, pakai format "
+                "YYYY-MM-DD, contoh: 2027-01-04.",
+                file=sys.stderr,
+            )
+            return 2
+    try:
+        jadwal = buat_jadwal(
+            liga,
+            jumlah_putaran=args.putaran,
+            mulai=mulai,
+            jeda_hari=args.jeda_hari,
+        )
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    liga.pertandingan = jadwal
+    _simpan_atau_keluar(liga, args.berkas)
+    jumlah_putaran = max(p.putaran for p in jadwal)
+    pesan = (
+        f"Jadwal dibuat untuk liga '{liga.nama}': {len(jadwal)} pertandingan "
+        f"dalam {jumlah_putaran} putaran ({len(liga.tim)} tim)."
+    )
+    if mulai is not None:
+        pesan += f" Putaran pertama {jadwal[0].tanggal}, jeda {args.jeda_hari} hari."
+    print(pesan)
+    return 0
+
+
+def _perintah_jadwal(args: argparse.Namespace) -> int:
+    liga = _muat_atau_keluar(args.berkas)
+    if not liga.pertandingan:
+        print(
+            f"Liga '{liga.nama}' belum punya jadwal. "
+            "Buat dengan 'ligakita buat-jadwal'."
+        )
+        return 0
+    tim = None
+    if args.tim:
+        tim = liga.cari_tim(args.tim)
+        if tim is None:
+            print(f"Tim '{args.tim}' tidak ditemukan.", file=sys.stderr)
+            return 2
+    nama = {t.id: t.nama for t in liga.tim}
+    putaran_ada = sorted({p.putaran for p in liga.pertandingan})
+    if args.putaran is not None and args.putaran not in putaran_ada:
+        print(
+            f"Putaran {args.putaran} tidak ada; jadwal punya putaran "
+            f"1-{putaran_ada[-1]}.",
+            file=sys.stderr,
+        )
+        return 2
+    judul = f"Jadwal {liga.nama}"
+    if tim is not None:
+        judul += f" — {tim.nama}"
+    print(judul + ":")
+    for nomor in putaran_ada:
+        if args.putaran is not None and nomor != args.putaran:
+            continue
+        laga = [p for p in liga.pertandingan if p.putaran == nomor]
+        tanggal = next((p.tanggal for p in laga if p.tanggal), "")
+        if tim is not None:
+            laga = [p for p in laga if tim.id in (p.kandang, p.tandang)]
+        kepala = f"Putaran {nomor}"
+        if tanggal:
+            kepala += f" ({tanggal})"
+        if tim is not None and not laga:
+            print(f"{kepala}: {tim.nama} libur (bye)")
+            continue
+        print(kepala + ":")
+        for p in laga:
+            baris = f"  {nama.get(p.kandang, p.kandang)} vs {nama.get(p.tandang, p.tandang)}"
+            if p.selesai:
+                baris += f" — {p.gol_kandang}-{p.gol_tandang}"
+            print(baris)
+        if tim is None:
+            for libur in tim_libur(liga, nomor):
+                print(f"  {libur} libur (bye)")
+    return 0
+
+
 def buat_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ligakita",
@@ -138,6 +246,40 @@ def buat_parser() -> argparse.ArgumentParser:
     p_info = sub.add_parser("info", help="Tampilkan ringkasan liga.")
     p_info.add_argument("berkas", help="Berkas liga.")
     p_info.set_defaults(fungsi=_perintah_info)
+
+    p_buat_jadwal = sub.add_parser(
+        "buat-jadwal", help="Buat jadwal round-robin untuk semua tim."
+    )
+    p_buat_jadwal.add_argument("berkas", help="Berkas liga.")
+    p_buat_jadwal.add_argument(
+        "--putaran", type=int, choices=[1, 2], default=1,
+        help="1 = sekali bertemu, 2 = kandang-tandang (bawaan 1).",
+    )
+    p_buat_jadwal.add_argument(
+        "--mulai", default="",
+        help="Tanggal putaran pertama, format YYYY-MM-DD (opsional).",
+    )
+    p_buat_jadwal.add_argument(
+        "--jeda-hari", type=int, default=7,
+        help="Jarak hari antarputaran bila --mulai diisi (bawaan 7).",
+    )
+    p_buat_jadwal.add_argument(
+        "--timpa", action="store_true",
+        help="Ganti jadwal lama yang belum ada hasil pertandingannya.",
+    )
+    p_buat_jadwal.set_defaults(fungsi=_perintah_buat_jadwal)
+
+    p_jadwal = sub.add_parser("jadwal", help="Tampilkan jadwal pertandingan.")
+    p_jadwal.add_argument("berkas", help="Berkas liga.")
+    p_jadwal.add_argument(
+        "--putaran", type=int, default=None,
+        help="Tampilkan satu putaran saja.",
+    )
+    p_jadwal.add_argument(
+        "--tim", default="",
+        help="Tampilkan jadwal satu tim saja (nama atau id).",
+    )
+    p_jadwal.set_defaults(fungsi=_perintah_jadwal)
 
     return parser
 
