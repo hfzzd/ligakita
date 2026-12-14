@@ -1,44 +1,180 @@
 {
-  "musim": "2026/2027",
   "nama": "Liga Futsal Antar-Kelas 2026/2027",
   "olahraga": "Futsal",
-  "pertandingan": [],
+  "musim": "2026/2027",
   "tim": [
     {
       "id": "garuda-fc",
-      "kota": "Jakarta",
       "nama": "Garuda FC",
+      "kota": "Jakarta",
       "pelatih": "Budi Santoso"
     },
     {
       "id": "elang-muda",
-      "kota": "Bandung",
       "nama": "Elang Muda",
+      "kota": "Bandung",
       "pelatih": "Siti Rahma"
     },
     {
       "id": "singa-timur",
-      "kota": "Surabaya",
       "nama": "Singa Timur",
+      "kota": "Surabaya",
       "pelatih": "Agus Wijaya"
     },
     {
       "id": "harimau-selatan",
-      "kota": "Medan",
       "nama": "Harimau Selatan",
+      "kota": "Medan",
       "pelatih": "Dewi Lestari"
     },
     {
       "id": "rajawali-fc",
-      "kota": "Yogyakarta",
       "nama": "Rajawali FC",
+      "kota": "Yogyakarta",
       "pelatih": "Rudi Hartono"
     },
     {
       "id": "banteng-muda",
-      "kota": "Semarang",
       "nama": "Banteng Muda",
+      "kota": "Semarang",
       "pelatih": "Fitri Handayani"
+    }
+  ],
+  "pertandingan": [
+    {
+      "id": 1,
+      "putaran": 1,
+      "kandang": "banteng-muda",
+      "tandang": "garuda-fc",
+      "tanggal": "2027-01-04",
+      "gol_kandang": null,
+      "gol_tandang": null
+    },
+    {
+      "id": 2,
+      "putaran": 1,
+      "kandang": "elang-muda",
+      "tandang": "rajawali-fc",
+      "tanggal": "2027-01-04",
+      "gol_kandang": null,
+      "gol_tandang": null
+    },
+    {
+      "id": 3,
+      "putaran": 1,
+      "kandang": "harimau-selatan",
+      "tandang": "singa-timur",
+      "tanggal": "2027-01-04",
+      "gol_kandang": null,
+      "gol_tandang": null
+    },
+    {
+      "id": 4,
+      "putaran": 2,
+      "kandang": "elang-muda",
+      "tandang": "banteng-muda",
+      "tanggal": "2027-01-11",
+      "gol_kandang": null,
+      "gol_tandang": null
+    },
+    {
+      "id": 5,
+      "putaran": 2,
+      "kandang": "singa-timur",
+      "tandang": "garuda-fc",
+      "tanggal": "2027-01-11",
+      "gol_kandang": null,
+      "gol_tandang": null
+    },
+    {
+      "id": 6,
+      "putaran": 2,
+      "kandang": "rajawali-fc",
+      "tandang": "harimau-selatan",
+      "tanggal": "2027-01-11",
+      "gol_kandang": null,
+      "gol_tandang": null
+    },
+    {
+      "id": 7,
+      "putaran": 3,
+      "kandang": "banteng-muda",
+      "tandang": "singa-timur",
+      "tanggal": "2027-01-18",
+      "gol_kandang": null,
+      "gol_tandang": null
+    },
+    {
+      "id": 8,
+      "putaran": 3,
+      "kandang": "harimau-selatan",
+      "tandang": "elang-muda",
+      "tanggal": "2027-01-18",
+      "gol_kandang": null,
+      "gol_tandang": null
+    },
+    {
+      "id": 9,
+      "putaran": 3,
+      "kandang": "garuda-fc",
+      "tandang": "rajawali-fc",
+      "tanggal": "2027-01-18",
+      "gol_kandang": null,
+      "gol_tandang": null
+    },
+    {
+      "id": 10,
+      "putaran": 4,
+      "kandang": "harimau-selatan",
+      "tandang": "banteng-muda",
+      "tanggal": "2027-01-25",
+      "gol_kandang": null,
+      "gol_tandang": null
+    },
+    {
+      "id": 11,
+      "putaran": 4,
+      "kandang": "rajawali-fc",
+      "tandang": "singa-timur",
+      "tanggal": "2027-01-25",
+      "gol_kandang": null,
+      "gol_tandang": null
+    },
+    {
+      "id": 12,
+      "putaran": 4,
+      "kandang": "elang-muda",
+      "tandang": "garuda-fc",
+      "tanggal": "2027-01-25",
+      "gol_kandang": null,
+      "gol_tandang": null
+    },
+    {
+      "id": 13,
+      "putaran": 5,
+      "kandang": "banteng-muda",
+      "tandang": "rajawali-fc",
+      "tanggal": "2027-02-01",
+      "gol_kandang": null,
+      "gol_tandang": null
+    },
+    {
+      "id": 14,
+      "putaran": 5,
+      "kandang": "garuda-fc",
+      "tandang": "harimau-selatan",
+      "tanggal": "2027-02-01",
+      "gol_kandang": null,
+      "gol_tandang": null
+    },
+    {
+      "id": 15,
+      "putaran": 5,
+      "kandang": "singa-timur",
+      "tandang": "elang-muda",
+      "tanggal": "2027-02-01",
+      "gol_kandang": null,
+      "gol_tandang": null
     }
   ]
 }
