@@ -9,6 +9,7 @@ Perintah:
   ligakita buat-jadwal <berkas> [--putaran 1|2] [--mulai YYYY-MM-DD]
                                 [--jeda-hari N] [--timpa]
   ligakita jadwal <berkas> [--putaran N] [--tim "Nama Tim"]
+                           [--selesai | --belum]
   ligakita catat-hasil <berkas> <id> <skor> [--pencetak "Nama=Tim; ..."]
                                             [--koreksi]
   ligakita klasemen <berkas>
@@ -111,7 +112,9 @@ def _perintah_info(args: argparse.Namespace) -> int:
     print(f"Olahraga: {liga.olahraga}")
     print(f"Musim: {liga.musim}")
     print(f"Tim: {len(liga.tim)}")
-    print(f"Pertandingan: {len(liga.pertandingan)}")
+    selesai = sum(1 for p in liga.pertandingan if p.selesai)
+    print(f"Pertandingan: {selesai} selesai dari {len(liga.pertandingan)} "
+          f"({len(liga.pertandingan) - selesai} belum dimainkan)")
     return 0
 
 
@@ -189,10 +192,16 @@ def _perintah_jadwal(args: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 2
+    # Filter status: None = semua, True = selesai saja, False = belum saja.
+    status = True if args.selesai else False if args.belum else None
     judul = f"Jadwal {liga.nama}"
     if tim is not None:
         judul += f" — {tim.nama}"
-    print(judul + ":")
+    if status is True:
+        judul += " — pertandingan selesai"
+    elif status is False:
+        judul += " — pertandingan belum dimainkan"
+    bagian: list[str] = []
     for nomor in putaran_ada:
         if args.putaran is not None and nomor != args.putaran:
             continue
@@ -203,19 +212,31 @@ def _perintah_jadwal(args: argparse.Namespace) -> int:
         kepala = f"Putaran {nomor}"
         if tanggal:
             kepala += f" ({tanggal})"
-        if tim is not None and not laga:
-            print(f"{kepala}: {tim.nama} libur (bye)")
+        if status is None and tim is not None and not laga:
+            bagian.append(f"{kepala}: {tim.nama} libur (bye)")
             continue
-        print(kepala + ":")
+        if status is not None:
+            laga = [p for p in laga if p.selesai is status]
+            if not laga:
+                continue  # putaran tanpa laga yang cocok tidak ditampilkan
+        baris_bagian = [kepala + ":"]
         for p in laga:
             baris = (f"  #{p.id} {nama.get(p.kandang, p.kandang)} vs "
                      f"{nama.get(p.tandang, p.tandang)}")
             if p.selesai:
                 baris += f" — {p.gol_kandang}-{p.gol_tandang}"
-            print(baris)
-        if tim is None:
+            baris_bagian.append(baris)
+        if status is None and tim is None:
             for libur in tim_libur(liga, nomor):
-                print(f"  {libur} libur (bye)")
+                baris_bagian.append(f"  {libur} libur (bye)")
+        bagian.append("\n".join(baris_bagian))
+    if not bagian:
+        sebutan = "selesai" if status else "yang belum dimainkan"
+        print(f"Tidak ada pertandingan {sebutan} yang cocok di jadwal "
+              f"{liga.nama}.")
+        return 0
+    print(judul + ":")
+    print("\n".join(bagian))
     return 0
 
 
@@ -385,6 +406,15 @@ def buat_parser() -> argparse.ArgumentParser:
         "--tim", default="",
         help="Tampilkan jadwal satu tim saja (nama atau id).",
     )
+    grup_status = p_jadwal.add_mutually_exclusive_group()
+    grup_status.add_argument(
+        "--selesai", action="store_true",
+        help="Tampilkan pertandingan yang sudah selesai saja "
+             "(bisa digabung --putaran/--tim, tidak bisa dengan --belum).")
+    grup_status.add_argument(
+        "--belum", action="store_true",
+        help="Tampilkan pertandingan yang belum dimainkan saja "
+             "(bisa digabung --putaran/--tim, tidak bisa dengan --selesai).")
     p_jadwal.set_defaults(fungsi=_perintah_jadwal)
 
     p_hasil = sub.add_parser("catat-hasil", help="Catat skor pertandingan.")
