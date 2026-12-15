@@ -11,6 +11,8 @@ Perintah:
   ligakita jadwal <berkas> [--putaran N] [--tim "Nama Tim"]
   ligakita catat-hasil <berkas> <id> <skor> [--pencetak "Nama=Tim; ..."]
                                             [--koreksi]
+  ligakita klasemen <berkas>
+  ligakita top-skor <berkas> [--batas N]
 
 Kode keluar: 0 berhasil, 2 kesalahan (berkas tidak ada, data tidak sah,
 atau perintah tidak valid).
@@ -26,6 +28,7 @@ from . import __version__
 from .jadwal import buat_jadwal, tim_libur
 from .klasemen import hitung_klasemen
 from .model import Liga
+from .pencetak import hitung_top_skor
 from .penyimpanan import muat, simpan
 
 
@@ -281,6 +284,40 @@ def _perintah_klasemen(args: argparse.Namespace) -> int:
     return 0
 
 
+def _perintah_top_skor(args: argparse.Namespace) -> int:
+    liga = _muat_atau_keluar(args.berkas)
+    try:
+        semua = hitung_top_skor(liga)
+        baris = hitung_top_skor(liga, batas=args.batas)
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    if not semua:
+        print(f"Belum ada pencetak gol tercatat di liga '{liga.nama}'. "
+              "Catat hasil dengan 'ligakita catat-hasil ... --pencetak "
+              "\"Nama=Nama Tim\"'.")
+        return 0
+    nama_tim = {t.id: t.nama for t in liga.tim}
+    print(f"Pencetak gol terbanyak {liga.nama} "
+          f"({len(semua)} pemain tercatat):")
+    lebar_nama = max(len(b.nama) for b in baris)
+    lebar_tim = max(len(b.tim_nama) for b in baris)
+    print(f"  {'#':>2}  {'Pemain':<{lebar_nama}}  {'Tim':<{lebar_tim}}  {'Gol':>3}")
+    for i, b in enumerate(baris, start=1):
+        teks = (f"  {i:>2}  {b.nama:<{lebar_nama}}  "
+                f"{b.tim_nama:<{lebar_tim}}  {b.gol:>3}")
+        lain = [(nama_tim.get(t, t), g) for t, g in b.per_tim.items()
+                if t != b.tim_id]
+        if lain:
+            rincian = ", ".join(f"{g} gol untuk {t}" for t, g in lain)
+            teks += f"  (juga {rincian})"
+        print(teks)
+    print("Nama pemain tidak peka huruf besar/kecil. Pemain pindah tim "
+          "ditampilkan dengan tim bergol terbanyak (seri: tim gol "
+          "terakhirnya).")
+    return 0
+
+
 def buat_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ligakita",
@@ -368,6 +405,13 @@ def buat_parser() -> argparse.ArgumentParser:
     p_klasemen = sub.add_parser("klasemen", help="Tampilkan klasemen liga.")
     p_klasemen.add_argument("berkas", help="Berkas liga.")
     p_klasemen.set_defaults(fungsi=_perintah_klasemen)
+
+    p_top = sub.add_parser("top-skor", help="Tampilkan pencetak gol terbanyak.")
+    p_top.add_argument("berkas", help="Berkas liga.")
+    p_top.add_argument(
+        "--batas", type=int, default=10,
+        help="Jumlah pemain yang ditampilkan (bawaan 10).")
+    p_top.set_defaults(fungsi=_perintah_top_skor)
 
     return parser
 
