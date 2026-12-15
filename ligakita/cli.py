@@ -15,6 +15,8 @@ Perintah:
   ligakita klasemen <berkas>
   ligakita top-skor <berkas> [--batas N]
   ligakita laporan <berkas> [--ke berkas.md] [--timpa]
+  ligakita ekspor <berkas> --jenis klasemen|jadwal|top-skor
+                           [--ke berkas.csv] [--timpa]
 
 Kode keluar: 0 berhasil, 2 kesalahan (berkas tidak ada, data tidak sah,
 atau perintah tidak valid).
@@ -27,6 +29,7 @@ import sys
 from datetime import date
 
 from . import __version__
+from .ekspor import JENIS_EKSPOR, buat_csv
 from .jadwal import buat_jadwal, tim_libur
 from .klasemen import hitung_klasemen
 from .laporan import buat_laporan
@@ -366,6 +369,13 @@ def _perintah_laporan(args: argparse.Namespace) -> int:
     return _tulis_atau_cetak(buat_laporan(liga), args.ke, args.timpa, "laporan")
 
 
+def _perintah_ekspor(args: argparse.Namespace) -> int:
+    liga = _muat_atau_keluar(args.berkas)
+    return _tulis_atau_cetak(
+        buat_csv(liga, args.jenis), args.ke, args.timpa,
+        f"ekspor {args.jenis}")
+
+
 def buat_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ligakita",
@@ -480,6 +490,20 @@ def buat_parser() -> argparse.ArgumentParser:
         "--timpa", action="store_true",
         help="Ganti berkas tujuan bila sudah ada.")
     p_laporan.set_defaults(fungsi=_perintah_laporan)
+
+    p_ekspor = sub.add_parser(
+        "ekspor", help="Ekspor CSV klasemen, jadwal, atau top-skor.")
+    p_ekspor.add_argument("berkas", help="Berkas liga.")
+    p_ekspor.add_argument(
+        "--jenis", required=True, choices=list(JENIS_EKSPOR),
+        help="Data yang diekspor: klasemen, jadwal, atau top-skor.")
+    p_ekspor.add_argument(
+        "--ke", default="",
+        help="Tulis CSV ke berkas ini (bawaan: tampilkan di layar).")
+    p_ekspor.add_argument(
+        "--timpa", action="store_true",
+        help="Ganti berkas tujuan bila sudah ada.")
+    p_ekspor.set_defaults(fungsi=_perintah_ekspor)
 
     return parser
 
