@@ -239,7 +239,9 @@ def _perintah_catat_hasil(args: argparse.Namespace) -> int:
               file=sys.stderr)
         return 2
     try:
-        pencetak = _urai_pencetak(args.pencetak) if args.pencetak else []
+        # None = --pencetak tidak diisi (koreksi mempertahankan pencetak
+        # lama); "" = diisi kosong, memang mau dikosongkan.
+        pencetak = _urai_pencetak(args.pencetak) if args.pencetak is not None else None
         laga = liga.catat_hasil(args.id, int(bagian[0]), int(bagian[1]),
                                 pencetak=pencetak, koreksi=args.koreksi)
     except ValueError as e:
@@ -353,9 +355,11 @@ def buat_parser() -> argparse.ArgumentParser:
     p_hasil.add_argument("id", type=int, help="Nomor pertandingan (lihat jadwal).")
     p_hasil.add_argument("skor", help="Skor kandang-tandang, contoh: 3-1.")
     p_hasil.add_argument(
-        "--pencetak", default="",
+        "--pencetak", default=None,
         help='Pencetak gol: "Andi=Garuda FC; Budi=Elang Muda" (opsional, '
-             "jumlahnya harus sama dengan gol tiap tim).")
+             "jumlahnya harus sama dengan gol tiap tim). Saat --koreksi "
+             "tanpa --pencetak, pencetak lama dipertahankan bila masih "
+             "cocok dengan skor baru.")
     p_hasil.add_argument(
         "--koreksi", action="store_true",
         help="Ganti hasil yang sudah tercatat sebelumnya.")

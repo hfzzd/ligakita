@@ -140,6 +140,12 @@ class Liga:
 
         Bila pencetak gol diisi, jumlahnya per tim harus sama persis dengan
         gol tim itu, supaya statistik pencetak gol tidak pernah bohong.
+
+        `pencetak=None` berarti "tidak diisi" (beda dari daftar kosong yang
+        berarti memang dikosongkan). Saat koreksi tanpa pencetak, daftar
+        pencetak lama dipertahankan bila jumlahnya per tim masih cocok
+        dengan skor baru; bila tidak cocok, koreksi ditolak supaya data
+        pencetak yang sudah dicatat tidak hilang diam-diam.
         """
         laga = self.cari_pertandingan(id_pertandingan)
         if laga is None:
@@ -152,6 +158,20 @@ class Liga:
                 f"Pertandingan #{laga.id} sudah tercatat "
                 f"{laga.gol_kandang}-{laga.gol_tandang}. "
                 "Pakai --koreksi bila memang mau mengubahnya.")
+        if pencetak is None and koreksi and laga.pencetak:
+            cocok = all(
+                sum(1 for x in laga.pencetak if x.get("tim") == tim_id) == gol
+                for tim_id, gol in ((laga.kandang, gol_kandang),
+                                    (laga.tandang, gol_tandang))
+            )
+            if not cocok:
+                raise ValueError(
+                    f"Koreksi ditolak: pencetak gol lama pertandingan "
+                    f"#{laga.id} tidak cocok dengan skor baru "
+                    f"{gol_kandang}-{gol_tandang}, jadi tidak bisa "
+                    "dipertahankan. Sertakan --pencetak lengkap untuk "
+                    "skor baru itu. Data lama tidak diubah.")
+            pencetak = [dict(x) for x in laga.pencetak]
         pencetak = pencetak or []
         bersih = []
         for x in pencetak:
