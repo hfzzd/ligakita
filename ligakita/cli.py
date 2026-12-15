@@ -14,6 +14,7 @@ Perintah:
                                             [--koreksi]
   ligakita klasemen <berkas>
   ligakita top-skor <berkas> [--batas N]
+  ligakita laporan <berkas> [--ke berkas.md] [--timpa]
 
 Kode keluar: 0 berhasil, 2 kesalahan (berkas tidak ada, data tidak sah,
 atau perintah tidak valid).
@@ -28,6 +29,7 @@ from datetime import date
 from . import __version__
 from .jadwal import buat_jadwal, tim_libur
 from .klasemen import hitung_klasemen
+from .laporan import buat_laporan
 from .model import Liga
 from .pencetak import hitung_top_skor
 from .penyimpanan import muat, simpan
@@ -339,6 +341,31 @@ def _perintah_top_skor(args: argparse.Namespace) -> int:
     return 0
 
 
+def _tulis_atau_cetak(teks: str, tujuan: str, timpa: bool, sebutan: str) -> int:
+    """Cetak ke layar, atau tulis ke berkas tujuan (tanpa menimpa diam-diam)."""
+    if not tujuan:
+        print(teks, end="" if teks.endswith("\n") else "\n")
+        return 0
+    import os
+    if os.path.exists(tujuan) and not timpa:
+        print(f"Berkas '{tujuan}' sudah ada. Pakai --timpa untuk menggantinya.",
+              file=sys.stderr)
+        return 2
+    try:
+        with open(tujuan, "w", encoding="utf-8", newline="\n") as f:
+            f.write(teks)
+    except OSError as e:
+        print(f"Tidak bisa menulis {sebutan} ke '{tujuan}': {e}", file=sys.stderr)
+        return 2
+    print(f"{sebutan.capitalize()} ditulis ke {tujuan}.")
+    return 0
+
+
+def _perintah_laporan(args: argparse.Namespace) -> int:
+    liga = _muat_atau_keluar(args.berkas)
+    return _tulis_atau_cetak(buat_laporan(liga), args.ke, args.timpa, "laporan")
+
+
 def buat_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ligakita",
@@ -442,6 +469,17 @@ def buat_parser() -> argparse.ArgumentParser:
         "--batas", type=int, default=10,
         help="Jumlah pemain yang ditampilkan (bawaan 10).")
     p_top.set_defaults(fungsi=_perintah_top_skor)
+
+    p_laporan = sub.add_parser(
+        "laporan", help="Buat laporan Markdown (klasemen, hasil, jadwal, top-skor).")
+    p_laporan.add_argument("berkas", help="Berkas liga.")
+    p_laporan.add_argument(
+        "--ke", default="",
+        help="Tulis laporan ke berkas ini (bawaan: tampilkan di layar).")
+    p_laporan.add_argument(
+        "--timpa", action="store_true",
+        help="Ganti berkas tujuan bila sudah ada.")
+    p_laporan.set_defaults(fungsi=_perintah_laporan)
 
     return parser
 
