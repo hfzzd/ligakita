@@ -47,8 +47,26 @@
       "kandang": "banteng-muda",
       "tandang": "garuda-fc",
       "tanggal": "2027-01-04",
-      "gol_kandang": null,
-      "gol_tandang": null
+      "gol_kandang": 2,
+      "gol_tandang": 2,
+      "pencetak": [
+        {
+          "nama": "Raka",
+          "tim": "banteng-muda"
+        },
+        {
+          "nama": "Dimas",
+          "tim": "banteng-muda"
+        },
+        {
+          "nama": "Andi",
+          "tim": "garuda-fc"
+        },
+        {
+          "nama": "Andi",
+          "tim": "garuda-fc"
+        }
+      ]
     },
     {
       "id": 2,
@@ -56,8 +74,26 @@
       "kandang": "elang-muda",
       "tandang": "rajawali-fc",
       "tanggal": "2027-01-04",
-      "gol_kandang": null,
-      "gol_tandang": null
+      "gol_kandang": 3,
+      "gol_tandang": 1,
+      "pencetak": [
+        {
+          "nama": "Bima",
+          "tim": "elang-muda"
+        },
+        {
+          "nama": "Bima",
+          "tim": "elang-muda"
+        },
+        {
+          "nama": "Galih",
+          "tim": "elang-muda"
+        },
+        {
+          "nama": "Yoga",
+          "tim": "rajawali-fc"
+        }
+      ]
     },
     {
       "id": 3,
@@ -65,8 +101,22 @@
       "kandang": "harimau-selatan",
       "tandang": "singa-timur",
       "tanggal": "2027-01-04",
-      "gol_kandang": null,
-      "gol_tandang": null
+      "gol_kandang": 1,
+      "gol_tandang": 2,
+      "pencetak": [
+        {
+          "nama": "Rizky",
+          "tim": "harimau-selatan"
+        },
+        {
+          "nama": "Rudi",
+          "tim": "singa-timur"
+        },
+        {
+          "nama": "Rudi",
+          "tim": "singa-timur"
+        }
+      ]
     },
     {
       "id": 4,
@@ -75,7 +125,8 @@
       "tandang": "banteng-muda",
       "tanggal": "2027-01-11",
       "gol_kandang": null,
-      "gol_tandang": null
+      "gol_tandang": null,
+      "pencetak": []
     },
     {
       "id": 5,
@@ -84,7 +135,8 @@
       "tandang": "garuda-fc",
       "tanggal": "2027-01-11",
       "gol_kandang": null,
-      "gol_tandang": null
+      "gol_tandang": null,
+      "pencetak": []
     },
     {
       "id": 6,
@@ -93,7 +145,8 @@
       "tandang": "harimau-selatan",
       "tanggal": "2027-01-11",
       "gol_kandang": null,
-      "gol_tandang": null
+      "gol_tandang": null,
+      "pencetak": []
     },
     {
       "id": 7,
@@ -102,7 +155,8 @@
       "tandang": "singa-timur",
       "tanggal": "2027-01-18",
       "gol_kandang": null,
-      "gol_tandang": null
+      "gol_tandang": null,
+      "pencetak": []
     },
     {
       "id": 8,
@@ -111,7 +165,8 @@
       "tandang": "elang-muda",
       "tanggal": "2027-01-18",
       "gol_kandang": null,
-      "gol_tandang": null
+      "gol_tandang": null,
+      "pencetak": []
     },
     {
       "id": 9,
@@ -120,7 +175,8 @@
       "tandang": "rajawali-fc",
       "tanggal": "2027-01-18",
       "gol_kandang": null,
-      "gol_tandang": null
+      "gol_tandang": null,
+      "pencetak": []
     },
     {
       "id": 10,
@@ -129,7 +185,8 @@
       "tandang": "banteng-muda",
       "tanggal": "2027-01-25",
       "gol_kandang": null,
-      "gol_tandang": null
+      "gol_tandang": null,
+      "pencetak": []
     },
     {
       "id": 11,
@@ -138,7 +195,8 @@
       "tandang": "singa-timur",
       "tanggal": "2027-01-25",
       "gol_kandang": null,
-      "gol_tandang": null
+      "gol_tandang": null,
+      "pencetak": []
     },
     {
       "id": 12,
@@ -147,7 +205,8 @@
       "tandang": "garuda-fc",
       "tanggal": "2027-01-25",
       "gol_kandang": null,
-      "gol_tandang": null
+      "gol_tandang": null,
+      "pencetak": []
     },
     {
       "id": 13,
@@ -156,7 +215,8 @@
       "tandang": "rajawali-fc",
       "tanggal": "2027-02-01",
       "gol_kandang": null,
-      "gol_tandang": null
+      "gol_tandang": null,
+      "pencetak": []
     },
     {
       "id": 14,
@@ -165,7 +225,8 @@
       "tandang": "harimau-selatan",
       "tanggal": "2027-02-01",
       "gol_kandang": null,
-      "gol_tandang": null
+      "gol_tandang": null,
+      "pencetak": []
     },
     {
       "id": 15,
@@ -174,7 +235,8 @@
       "tandang": "elang-muda",
       "tanggal": "2027-02-01",
       "gol_kandang": null,
-      "gol_tandang": null
+      "gol_tandang": null,
+      "pencetak": []
     }
   ]
 }
