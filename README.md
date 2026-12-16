@@ -2,7 +2,7 @@
 
 Manajemen liga olahraga amatir Indonesia: jadwal round-robin, klasemen, dan statistik pemain — lewat CLI offline berbahasa Indonesia.
 
-**Versi: 0.1.0** (Day-4)
+**Versi: 0.2.0** (Day-4, rilis final)
 
 ## Masalah yang diselesaikan
 

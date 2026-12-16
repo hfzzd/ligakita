@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ligakita"
-version = "0.1.0"
+version = "0.2.0"
 description = "Manajemen liga olahraga amatir Indonesia: jadwal round-robin, klasemen, dan statistik pemain — CLI offline berbahasa Indonesia."
 readme = "README.md"
 license = { text = "MIT" }

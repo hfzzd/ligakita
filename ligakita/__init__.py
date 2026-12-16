@@ -5,4 +5,4 @@ klasemen, dan statistik pemain. Tanpa internet, tanpa basis data —
 data liga tersimpan sebagai berkas JSON.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
