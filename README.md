@@ -2,7 +2,7 @@
 
 Manajemen liga olahraga amatir Indonesia: jadwal round-robin, klasemen, dan statistik pemain — lewat CLI offline berbahasa Indonesia.
 
-**Versi: 0.1.0** (Day-3)
+**Versi: 0.1.0** (Day-4)
 
 ## Masalah yang diselesaikan
 
@@ -41,6 +41,8 @@ python3 -m ligakita --version
 | `ligakita catat-hasil berkas ID SKOR [--pencetak "Nama=Tim; ..."] [--koreksi]` | Catat skor pertandingan (mis. `3-1`), opsional beserta pencetak golnya. |
 | `ligakita klasemen berkas` | Tampilkan klasemen: poin, selisih gol, gol masuk, head-to-head. |
 | `ligakita top-skor berkas [--batas N]` | Tampilkan pencetak gol terbanyak (bawaan 10 pemain). |
+| `ligakita laporan berkas [--ke berkas.md] [--timpa]` | Buat laporan Markdown siap dibagikan (klasemen, hasil, jadwal berikutnya, pencetak gol terbanyak). |
+| `ligakita ekspor berkas --jenis klasemen\|jadwal\|top-skor [--ke berkas.csv] [--timpa]` | Ekspor klasemen, jadwal, atau pencetak gol terbanyak ke CSV. |
 | `ligakita info berkas` | Tampilkan ringkasan liga, termasuk jumlah pertandingan selesai. |
 | `ligakita --version` | Tampilkan versi program. |
 | `ligakita --help` / `ligakita <perintah> --help` | Tampilkan bantuan. |
@@ -65,6 +67,10 @@ Flag yang tersedia:
 | `--pencetak "Nama=Tim; ..."` | `catat-hasil` | Pencetak gol, dipisah titik koma (opsional; jumlahnya per tim harus sama persis dengan gol tim itu). |
 | `--koreksi` | `catat-hasil` | Ganti hasil yang sudah tercatat sebelumnya. |
 | `--batas N` | `top-skor` | Jumlah pemain yang ditampilkan (bawaan 10, minimal 1). |
+| `--ke berkas.md` | `laporan` | Tulis laporan ke berkas ini (bawaan: tampilkan di layar). |
+| `--jenis klasemen\|jadwal\|top-skor` | `ekspor` | Data yang diekspor ke CSV (wajib). |
+| `--ke berkas.csv` | `ekspor` | Tulis CSV ke berkas ini (bawaan: tampilkan di layar). |
+| `--timpa` | `laporan`, `ekspor` | Ganti berkas tujuan bila sudah ada (tanpa flag ini, berkas yang sudah ada ditolak). |
 | `--version` | — | Tampilkan versi program. |
 
 Kode keluar: `0` bila perintah berhasil, `2` bila ada kesalahan (misalnya berkas liga tidak ditemukan, tim sudah ada, atau nama tim kosong).
@@ -219,6 +225,93 @@ Nama pemain tidak peka huruf besar/kecil. Pemain pindah tim ditampilkan dengan t
 
 Tanpa `--batas`, ditampilkan 10 pemain teratas. Nama pemain tidak peka huruf besar/kecil dan spasi berlebih ("Andi", "andi", dan "ANDI" adalah pemain yang sama; ejaan pertama yang ditampilkan). Pemain yang pindah tim golnya tetap tercatat untuk tim saat ia mencetak gol itu; tim yang ditampilkan adalah tim dengan gol terbanyak untuk pemain itu (seri: tim tempat gol terakhirnya dicetak), dengan rincian gol untuk tim lain ditampilkan di sampingnya. Urutan: gol terbanyak dulu, seri diurutkan nama pemain (A-Z).
 
+### Laporan Markdown siap dibagikan
+
+Perintah `laporan` merangkum seluruh liga dalam satu dokumen Markdown: identitas liga, tabel klasemen, hasil pertandingan per putaran beserta pencetak golnya, jadwal berikutnya, dan pencetak gol terbanyak. Cocok ditempel ke grup WhatsApp, ditempel di papan pengumuman, atau disimpan sebagai arsip musim. Berikut potongan awal laporan atas berkas contoh (laporan lengkapnya tersimpan di `contoh/laporan.md`):
+
+```bash
+$ python3 -m ligakita laporan contoh/liga-futsal.liga.json
+# Liga Futsal Antar-Kelas 2026/2027
+
+- Olahraga: Futsal
+- Musim: 2026/2027
+- Tim peserta: 6
+- Pertandingan: 3 selesai dari 15 (12 belum dimainkan)
+
+## Klasemen
+
+| # | Tim | M | Mn | S | K | GM | GK | SG | Poin |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | Elang Muda | 1 | 1 | 0 | 0 | 3 | 1 | +2 | 3 |
+| 2 | Singa Timur | 1 | 1 | 0 | 0 | 2 | 1 | +1 | 3 |
+| 3 | Banteng Muda | 1 | 0 | 1 | 0 | 2 | 2 | +0 | 1 |
+| 4 | Garuda FC | 1 | 0 | 1 | 0 | 2 | 2 | +0 | 1 |
+| 5 | Harimau Selatan | 1 | 0 | 0 | 1 | 1 | 2 | -1 | 0 |
+| 6 | Rajawali FC | 1 | 0 | 0 | 1 | 1 | 3 | -2 | 0 |
+
+_M=main, Mn=menang, S=seri, K=kalah, GM=gol masuk, GK=gol kebobolan, SG=selisih gol. Seri poin diurutkan selisih gol, gol masuk, lalu head-to-head._
+
+## Hasil pertandingan
+
+```
+
+Di bawah potongan itu laporan berlanjut dengan bagian Hasil pertandingan (putaran 1 beserta pencetak golnya), Jadwal berikutnya (putaran 2-5), dan Pencetak gol terbanyak (8 pemain), ditutup baris _Dibuat dengan LigaKita._
+
+Tanpa `--ke`, laporan tampil di layar. Dengan `--ke`, laporan ditulis ke berkas; berkas tujuan yang sudah ada tidak ditimpa begitu saja — harus dinyatakan eksplisit dengan `--timpa`:
+
+```bash
+$ python3 -m ligakita laporan contoh/liga-futsal.liga.json --ke laporan.md
+Laporan ditulis ke laporan.md.
+
+$ python3 -m ligakita laporan contoh/liga-futsal.liga.json --ke laporan.md
+Berkas 'laporan.md' sudah ada. Pakai --timpa untuk menggantinya.
+```
+
+### Ekspor CSV
+
+Perintah `ekspor` mengeluarkan data liga sebagai CSV (header berbahasa Indonesia) yang bisa dibuka di spreadsheet, dengan `--jenis klasemen`, `--jenis jadwal`, atau `--jenis top-skor`. Seperti `laporan`, tanpa `--ke` hasilnya tampil di layar, dan berkas tujuan yang sudah ada hanya diganti bila `--timpa` dinyatakan. Hasil ekspor atas berkas contoh tersimpan di `contoh/klasemen.csv`, `contoh/jadwal.csv`, dan `contoh/top-skor.csv`.
+
+Klasemen:
+
+```bash
+$ python3 -m ligakita ekspor contoh/liga-futsal.liga.json --jenis klasemen
+peringkat,tim,main,menang,seri,kalah,gol_masuk,gol_kebobolan,selisih_gol,poin
+1,Elang Muda,1,1,0,0,3,1,2,3
+2,Singa Timur,1,1,0,0,2,1,1,3
+3,Banteng Muda,1,0,1,0,2,2,0,1
+4,Garuda FC,1,0,1,0,2,2,0,1
+5,Harimau Selatan,1,0,0,1,1,2,-1,0
+6,Rajawali FC,1,0,0,1,1,3,-2,0
+```
+
+Jadwal (potongan: 3 pertandingan selesai putaran 1 dan pertandingan pertama yang belum dimainkan; berkas lengkapnya 15 baris di `contoh/jadwal.csv`):
+
+```bash
+$ python3 -m ligakita ekspor contoh/liga-futsal.liga.json --jenis jadwal
+id,putaran,tanggal,kandang,tandang,gol_kandang,gol_tandang,status,pencetak_gol
+1,1,2027-01-04,Banteng Muda,Garuda FC,2,2,selesai,Raka (Banteng Muda); Dimas (Banteng Muda); Andi (Garuda FC); Andi (Garuda FC)
+2,1,2027-01-04,Elang Muda,Rajawali FC,3,1,selesai,Bima (Elang Muda); Bima (Elang Muda); Galih (Elang Muda); Yoga (Rajawali FC)
+3,1,2027-01-04,Harimau Selatan,Singa Timur,1,2,selesai,Rizky (Harimau Selatan); Rudi (Singa Timur); Rudi (Singa Timur)
+4,2,2027-01-11,Elang Muda,Banteng Muda,,,belum dimainkan,
+```
+
+Pencetak gol terbanyak:
+
+```bash
+$ python3 -m ligakita ekspor contoh/liga-futsal.liga.json --jenis top-skor
+peringkat,pemain,tim,gol,rincian_per_tim
+1,Andi,Garuda FC,2,Garuda FC: 2
+2,Bima,Elang Muda,2,Elang Muda: 2
+3,Rudi,Singa Timur,2,Singa Timur: 2
+4,Dimas,Banteng Muda,1,Banteng Muda: 1
+5,Galih,Elang Muda,1,Elang Muda: 1
+6,Raka,Banteng Muda,1,Banteng Muda: 1
+7,Rizky,Harimau Selatan,1,Harimau Selatan: 1
+8,Yoga,Rajawali FC,1,Rajawali FC: 1
+```
+
+Nama tim atau pemain yang mengandung koma/tanda kutip dikutip dengan benar mengikuti aturan CSV, jadi berkasnya selalu terbaca utuh oleh spreadsheet. Pertandingan yang belum dimainkan tampil dengan kolom gol kosong dan status `belum dimainkan`.
+
 ### Membuat jadwal
 
 Jadwal yang sudah ada tidak ditimpa begitu saja — harus dinyatakan eksplisit dengan `--timpa`, dan bila sudah ada pertandingan yang selesai (sudah ada skornya), jadwal tidak bisa dibuat ulang sama sekali supaya skor tidak hilang. Contoh liga futsal putaran 1-nya sudah terisi hasil, jadi atas salinannya pun ditolak:
@@ -315,7 +408,7 @@ Berkas liga adalah JSON biasa (indent 2), jadi bisa dibuka dengan editor teks ap
 python3 -m unittest discover -s tests
 ```
 
-**90 test lolos** (21 test Day-1 + 30 test jadwal + 39 test Day-3). Yang diuji: tambah tim (duplikat tak peka huruf dan nama kosong ditolak), cari tim (tak peka huruf, berdasarkan id), hapus tim (berhasil, tidak ditemukan, dan sudah dijadwalkan ditolak), status pertandingan selesai, konversi liga ke/dari dict, simpan/muat JSON bulat-balik, berkas hilang dan JSON rusak, jadwal round-robin (setiap pasangan bertemu tepat sekali, tidak ada tim bermain dua kali dalam satu putaran, bye tepat satu dan bergilir untuk tim ganjil, selisih kandang-tandang paling banyak 1 — tepat 0 untuk 2 putaran, tidak ada rentetan kandang/tandang 3 kali beruntun, putaran kedua cermin dengan urutan dibalik, tanggal dan jeda antarputaran, penolakan jadwal ulang tanpa `--timpa` maupun bila sudah ada laga selesai, filter `jadwal` per putaran/tim), serta fitur Day-3: catat hasil (skor negatif/bukan bilangan bulat, id tidak ada, dan hasil yang sudah tercatat ditolak; `--koreksi` mengganti; pencetak gol jumlah tak cocok dan tim salah ditolak; data lama tanpa pencetak tetap terbaca), regresi koreksi tanpa `--pencetak` (pencetak lama dipertahankan bila jumlahnya cocok, koreksi ditolak tanpa menghapus apa pun bila skor berubah, `--pencetak ""` eksplisit memang mengosongkan), klasemen (poin/selisih gol/gol masuk, head-to-head memecah seri persis, laga belum selesai diabaikan), pencetak gol terbanyak (agregasi tak peka huruf/spasi, urutan, batas, pemain pindah tim), dan CLI terkait (`catat-hasil`, `klasemen`, `top-skor`, `info`, filter `jadwal --selesai`/`--belum`).
+**118 test lolos** (21 test Day-1 + 30 test jadwal + 39 test Day-3 + 28 test Day-4). Yang diuji: tambah tim (duplikat tak peka huruf dan nama kosong ditolak), cari tim (tak peka huruf, berdasarkan id), hapus tim (berhasil, tidak ditemukan, dan sudah dijadwalkan ditolak), status pertandingan selesai, konversi liga ke/dari dict, simpan/muat JSON bulat-balik, berkas hilang dan JSON rusak, jadwal round-robin (setiap pasangan bertemu tepat sekali, tidak ada tim bermain dua kali dalam satu putaran, bye tepat satu dan bergilir untuk tim ganjil, selisih kandang-tandang paling banyak 1 — tepat 0 untuk 2 putaran, tidak ada rentetan kandang/tandang 3 kali beruntun, putaran kedua cermin dengan urutan dibalik, tanggal dan jeda antarputaran, penolakan jadwal ulang tanpa `--timpa` maupun bila sudah ada laga selesai, filter `jadwal` per putaran/tim), serta fitur Day-3: catat hasil (skor negatif/bukan bilangan bulat, id tidak ada, dan hasil yang sudah tercatat ditolak; `--koreksi` mengganti; pencetak gol jumlah tak cocok dan tim salah ditolak; data lama tanpa pencetak tetap terbaca), regresi koreksi tanpa `--pencetak` (pencetak lama dipertahankan bila jumlahnya cocok, koreksi ditolak tanpa menghapus apa pun bila skor berubah, `--pencetak ""` eksplisit memang mengosongkan), klasemen (poin/selisih gol/gol masuk, head-to-head memecah seri persis, laga belum selesai diabaikan), pencetak gol terbanyak (agregasi tak peka huruf/spasi, urutan, batas, pemain pindah tim), dan CLI terkait (`catat-hasil`, `klasemen`, `top-skor`, `info`, filter `jadwal --selesai`/`--belum`), serta fitur Day-4: laporan Markdown (identitas, klasemen, hasil per putaran + pencetak gol, jadwal berikutnya, pencetak gol terbanyak, liga kosong, musim tuntas, nama berisi tanda pipa, pemain pindah tim) dan ekspor CSV klasemen/jadwal/top-skor (header persis, pertandingan belum dimainkan, nama berkoma/kutip terbaca balik, liga kosong hanya header), termasuk CLI `laporan`/`ekspor` (`--ke`, penolakan berkas tujuan yang sudah ada tanpa `--timpa` dengan isi lama utuh, `--timpa`, direktori tujuan hilang, `--jenis` salah).
 
 ## Checklist Day-1
 
@@ -348,9 +441,17 @@ python3 -m unittest discover -s tests
 - [x] Contoh liga futsal putaran 1 terisi hasil + pencetak gol
 - [x] README lengkap Day-3
 
-## Roadmap (rencana, bukan janji)
+## Checklist Day-4
 
-- **Day-4:** Laporan + ekspor CSV + dokumentasi final v0.2.0.
+- [x] Laporan Markdown siap dibagikan (CLI `laporan`, `--ke`, `--timpa`)
+- [x] Ekspor CSV klasemen, jadwal, dan top-skor (CLI `ekspor`, `--jenis`, `--ke`, `--timpa`)
+- [x] Unit test Day-4 (118 test lolos total)
+- [x] Contoh hasil di `contoh/` (`laporan.md`, `klasemen.csv`, `jadwal.csv`, `top-skor.csv`)
+- [x] README lengkap final Day-4
+
+## Roadmap
+
+Roadmap Day-1 sampai Day-4 **tuntas**: model inti + penyimpanan JSON + CLI dasar (Day-1), mesin jadwal round-robin + CLI jadwal (Day-2), catat hasil + klasemen + pencetak gol terbanyak (Day-3), dan laporan Markdown + ekspor CSV + dokumentasi final (Day-4). Tidak ada rencana lanjutan yang dijanjikan.
 
 ## Lisensi
 
