@@ -1,0 +1,16 @@
+id,putaran,tanggal,kandang,tandang,gol_kandang,gol_tandang,status,pencetak_gol
+1,1,2027-01-04,Banteng Muda,Garuda FC,2,2,selesai,Raka (Banteng Muda); Dimas (Banteng Muda); Andi (Garuda FC); Andi (Garuda FC)
+2,1,2027-01-04,Elang Muda,Rajawali FC,3,1,selesai,Bima (Elang Muda); Bima (Elang Muda); Galih (Elang Muda); Yoga (Rajawali FC)
+3,1,2027-01-04,Harimau Selatan,Singa Timur,1,2,selesai,Rizky (Harimau Selatan); Rudi (Singa Timur); Rudi (Singa Timur)
+4,2,2027-01-11,Elang Muda,Banteng Muda,,,belum dimainkan,
+5,2,2027-01-11,Singa Timur,Garuda FC,,,belum dimainkan,
+6,2,2027-01-11,Rajawali FC,Harimau Selatan,,,belum dimainkan,
+7,3,2027-01-18,Banteng Muda,Singa Timur,,,belum dimainkan,
+8,3,2027-01-18,Harimau Selatan,Elang Muda,,,belum dimainkan,
+9,3,2027-01-18,Garuda FC,Rajawali FC,,,belum dimainkan,
+10,4,2027-01-25,Harimau Selatan,Banteng Muda,,,belum dimainkan,
+11,4,2027-01-25,Rajawali FC,Singa Timur,,,belum dimainkan,
+12,4,2027-01-25,Elang Muda,Garuda FC,,,belum dimainkan,
+13,5,2027-02-01,Banteng Muda,Rajawali FC,,,belum dimainkan,
+14,5,2027-02-01,Garuda FC,Harimau Selatan,,,belum dimainkan,
+15,5,2027-02-01,Singa Timur,Elang Muda,,,belum dimainkan,
